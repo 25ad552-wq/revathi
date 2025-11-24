@@ -1,0 +1,102 @@
+#include <stdio.h>
+#include <string.h>
+#include <stdlib.h>
+
+// Function to calculate numerology sum of a name
+int numerology(char name[]) {
+    int sum = 0;
+    for (int i = 0; i < strlen(name); i++) {
+        if (name[i] >= 'A' && name[i] <= 'Z')
+            sum += (name[i] - 'A' + 1);
+        else if (name[i] >= 'a' && name[i] <= 'z')
+            sum += (name[i] - 'a' + 1);
+    }
+    while (sum > 9) sum = sum / 10 + sum % 10; // reduce to single digit
+    return sum;
+}
+
+// Function to calculate zodiac compatibility
+int zodiacCompatibility(char zodiac1[], char zodiac2[]) {
+    // Simple compatibility mapping (for demonstration)
+    char *compatiblePairs[][2] = {
+        {"Aries","Leo"},{"Leo","Sagittarius"},{"Gemini","Libra"},
+        {"Cancer","Pisces"},{"Virgo","Taurus"},{"Libra","Gemini"},
+        {"Scorpio","Cancer"},{"Sagittarius","Aries"},{"Capricorn","Taurus"},
+        {"Aquarius","Gemini"},{"Pisces","Cancer"},{"Taurus","Virgo"}
+    };
+    for (int i = 0; i < 12; i++) {
+        if ((strcmp(zodiac1, compatiblePairs[i][0]) == 0 && strcmp(zodiac2, compatiblePairs[i][1]) == 0) ||
+            (strcmp(zodiac2, compatiblePairs[i][0]) == 0 && strcmp(zodiac1, compatiblePairs[i][1]) == 0))
+            return 90; // High compatibility
+    }
+    return 60; // Medium compatibility for others
+}
+
+// Function to calculate overall love percentage
+int lovePercentage(int zodiacScore, int nameScore1, int nameScore2) {
+    int nameComp = 100 - abs(nameScore1 - nameScore2) * 10; // difference affects love score
+    int love = (zodiacScore * 0.6 + nameComp * 0.4); // weighted sum
+    if (love > 100) love = 100;
+    if (love < 0) love = 0;
+    return love;
+}
+
+int main() {
+    char name1[50], name2[50];
+    char dob1[12], dob2[12];
+    char zodiac1[20], zodiac2[20];
+
+    printf("===== Advanced Love Link Match Engine =====\n\n");
+
+    printf("Enter your name: ");
+    fgets(name1, sizeof(name1), stdin);
+    name1[strcspn(name1, "\n")] = 0; // remove newline
+
+    printf("Enter your DOB (DD/MM/YYYY): ");
+    fgets(dob1, sizeof(dob1), stdin);
+    dob1[strcspn(dob1, "\n")] = 0;
+
+    printf("Enter your Zodiac Sign: ");
+    fgets(zodiac1, sizeof(zodiac1), stdin);
+    zodiac1[strcspn(zodiac1, "\n")] = 0;
+
+    printf("\nEnter partner's name: ");
+    fgets(name2, sizeof(name2), stdin);
+    name2[strcspn(name2, "\n")] = 0;
+
+    printf("Enter partner's DOB (DD/MM/YYYY): ");
+    fgets(dob2, sizeof(dob2), stdin);
+    dob2[strcspn(dob2, "\n")] = 0;
+
+    printf("Enter partner's Zodiac Sign: ");
+    fgets(zodiac2, sizeof(zodiac2), stdin);
+    zodiac2[strcspn(zodiac2, "\n")] = 0;
+
+    int nameScore1 = numerology(name1);
+    int nameScore2 = numerology(name2);
+
+    int zodiacScore = zodiacCompatibility(zodiac1, zodiac2);
+    int loveScore = lovePercentage(zodiacScore, nameScore1, nameScore2);
+
+    printf("\n===== Love Match Report =====\n");
+    printf("Your Name: %s | DOB: %s | Zodiac: %s | Numerology: %d\n", name1, dob1, zodiac1, nameScore1);
+    printf("Partner Name: %s | DOB: %s | Zodiac: %s | Numerology: %d\n", name2, dob2, zodiac2, nameScore2);
+    printf("Zodiac Compatibility Score: %d%%\n", zodiacScore);
+    printf("Overall Love Percentage: %d%%\n", loveScore);
+
+    // Save results to file
+    FILE *fp = fopen("result.txt", "a");
+    if (fp != NULL) {
+        fprintf(fp, "===== Love Match Report =====\n");
+        fprintf(fp, "Your Name: %s | DOB: %s | Zodiac: %s | Numerology: %d\n", name1, dob1, zodiac1, nameScore1);
+        fprintf(fp, "Partner Name: %s | DOB: %s | Zodiac: %s | Numerology: %d\n", name2, dob2, zodiac2, nameScore2);
+        fprintf(fp, "Zodiac Compatibility Score: %d%%\n", zodiacScore);
+        fprintf(fp, "Overall Love Percentage: %d%%\n\n", loveScore);
+        fclose(fp);
+    } else {
+        printf("Error saving results to file.\n");
+    }
+
+    printf("\nResults saved to result.txt\n");
+    return 0;
+}
